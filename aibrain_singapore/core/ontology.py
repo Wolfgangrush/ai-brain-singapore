@@ -123,7 +123,7 @@ class Citation:
     """A parsed Singapore legal citation."""
 
     raw: str
-    format: str  # 'SLR' | 'SGCA' | 'SGHC' | 'MLJ' | 'UNKNOWN'
+    format: str  # 'SLR' | 'SGCA' | 'SGHC' | 'SGDC' | 'SGMC' | 'SGFC' | 'SGHCF' | 'MLJ' | 'UNKNOWN'
     year: Optional[int] = None
     volume_or_court: Optional[str] = None
     page_or_serial: Optional[int] = None

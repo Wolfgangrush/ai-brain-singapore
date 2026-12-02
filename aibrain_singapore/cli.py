@@ -393,12 +393,31 @@ def main():
         "--quiet", "-q", action="store_true", help="suppress pip output (errors still print)"
     )
 
+    from .brain.llm import _CLOUD_PROVIDER_SPECS
+    from .connect_local import cmd_connect_local, cmd_connect_cloud
+
     p_connect = sub.add_parser(
         "connect-local",
         help="One-command setup: install Ollama + download Qwen3 + write config (local-AI, zero cloud)",
     )
     p_connect.add_argument("--yes", "-y", action="store_true", help="skip confirmation prompts")
     p_connect.add_argument("--model", help="override the recommended model (e.g. qwen3:7b)")
+
+    p_connect_cloud = sub.add_parser(
+        "connect-cloud",
+        help="Switch active AI provider to a cloud API (non-confidential work only)",
+    )
+    p_connect_cloud.add_argument(
+        "--provider",
+        required=True,
+        choices=sorted(_CLOUD_PROVIDER_SPECS),
+        help="cloud provider name (e.g. deepseek, anthropic, openai, gemini)",
+    )
+    p_connect_cloud.add_argument(
+        "--cloud-warning-acknowledged",
+        action="store_true",
+        help="acknowledge cloud-mode privacy and PDPA Section 26 warning",
+    )
 
     # ask — one-shot: route a single query through the brain
     p_ask = sub.add_parser(
@@ -436,8 +455,6 @@ def main():
         parser.print_help()
         return
 
-    from .connect_local import cmd_connect_local
-
     dispatch = {
         "init": cmd_init,
         "mine": cmd_mine,
@@ -447,6 +464,7 @@ def main():
         "wake-up": cmd_wakeup,
         "status": cmd_status,
         "connect-local": cmd_connect_local,
+        "connect-cloud": cmd_connect_cloud,
         "update": cmd_update,
         "ask": cmd_ask,
         "chat": cmd_chat,

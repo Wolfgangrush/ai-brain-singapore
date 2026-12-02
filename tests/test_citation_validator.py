@@ -32,13 +32,49 @@ def test_valid_mlj():
     assert r["format"] == "MLJ"
 
 
+def test_valid_sgdc():
+    r = singapore_citation_validator("[2024] SGDC 42")
+    assert r["valid"] is True
+    assert r["format"] == "SGDC"
+    assert r["year"] == 2024
+    assert r["court_or_reporter"] == "SGDC"
+    assert r["page_or_serial"] == 42
+
+
+def test_valid_sgmc():
+    r = singapore_citation_validator("[2024] SGMC 15")
+    assert r["valid"] is True
+    assert r["format"] == "SGMC"
+    assert r["year"] == 2024
+    assert r["court_or_reporter"] == "SGMC"
+    assert r["page_or_serial"] == 15
+
+
+def test_valid_sgfc():
+    r = singapore_citation_validator("[2024] SGFC 8")
+    assert r["valid"] is True
+    assert r["format"] == "SGFC"
+    assert r["year"] == 2024
+    assert r["court_or_reporter"] == "SGFC"
+    assert r["page_or_serial"] == 8
+
+
+def test_valid_sghcf():
+    r = singapore_citation_validator("[2023] SGHCF 50")
+    assert r["valid"] is True
+    assert r["format"] == "SGHCF"
+    assert r["year"] == 2023
+    assert r["court_or_reporter"] == "SGHCF"
+    assert r["page_or_serial"] == 50
+
+
 def test_invalid_missing_brackets():
     r = singapore_citation_validator("2023 1 SLR 100")
     assert r["valid"] is False
 
 
 def test_invalid_wrong_format():
-    r = singapore_citation_validator("[2023] SGHCF 50")
+    r = singapore_citation_validator("[2023] UNKNOWNCOURT 50")
     assert r["valid"] is False
     assert r["format"] == "UNKNOWN"
 

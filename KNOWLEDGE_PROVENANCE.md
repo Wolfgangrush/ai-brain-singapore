@@ -11,10 +11,12 @@ This file maps every domain claim in the codebase to its source. The CORPUS-AS-V
 
 ## Provenance categories
 
-- **CITED:<filename>** — backed by a specific file in `_research/` that the verifier can inspect. ALL Singapore domain claims use this.
+> **Public repository note:** The `_research/` working-notes folder referenced by `CITED:<filename>` tags is maintained privately by the publisher and is **not included in this public repository**, so those file paths do not resolve locally inside this repo. Practitioners must verify every Singapore statutory, procedural, and court claim directly against authoritative primary sources: Singapore Statutes Online (`https://sso.agc.gov.sg`), Singapore Judiciary (`https://www.judiciary.gov.sg`), and PDPC (`https://www.pdpc.gov.sg`).
+
+- **CITED:<filename>** — references a note in the publisher's private `_research/` working-notes directory (not distributed in this public repository; verify against primary official sources above). ALL Singapore domain claims use this tag.
 - **STUB** — placeholder for v0.2+ where real content lands. Flag with `# PROVENANCE: STUB — fill in v0.2`.
 
-(Note: Unlike the India build, Singapore does NOT permit `TRAINED` provenance. the publisher cannot verify Singapore law from memory; the research files are the verification surface.)
+(Note: Unlike the India build, Singapore does NOT permit `TRAINED` provenance. The publisher cannot verify Singapore law from memory; because `_research/` is not hosted in this public repository, primary official sources on Singapore Statutes Online and Judiciary websites serve as the public verification surface.)
 
 ## v0.1 claim ledger
 

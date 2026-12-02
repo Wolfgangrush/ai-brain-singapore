@@ -206,3 +206,36 @@ def test_no_provider_silently_defaults_to_a_mismatched_model(monkeypatch):
 
     model = sent["body"].get("model", "")
     assert "glm" not in model.lower(), f"anthropic provider sent model={model!r}"
+
+
+def test_gemini_transport_error_does_not_leak_api_key(monkeypatch):
+    """F-01: Gemini passes ?key=... in URL; network errors must strip it."""
+    import io
+    import urllib.error
+
+    _clear_keys(monkeypatch)
+    secret_key = "gemini-secret-api-key-12345"
+    monkeypatch.setenv("GEMINI_API_KEY", secret_key)
+    _select(monkeypatch, "gemini")
+
+    def _raise_url_error(req, timeout=None):
+        raise urllib.error.URLError("Connection refused")
+
+    monkeypatch.setattr(llm.urllib.request, "urlopen", _raise_url_error)
+    with pytest.raises(llm.LLMError) as exc_info:
+        llm.complete("sys", "hello", max_tokens=16, timeout=5)
+    msg = str(exc_info.value)
+    assert secret_key not in msg
+    assert "?key=" not in msg
+    assert ":generateContent" in msg
+
+    def _raise_http_error(req, timeout=None):
+        raise urllib.error.HTTPError(req.full_url, 403, "Forbidden", {}, io.BytesIO(b"forbidden"))
+
+    monkeypatch.setattr(llm.urllib.request, "urlopen", _raise_http_error)
+    with pytest.raises(llm.LLMError) as exc_info:
+        llm.complete("sys", "hello", max_tokens=16, timeout=5)
+    msg = str(exc_info.value)
+    assert secret_key not in msg
+    assert "?key=" not in msg
+    assert ":generateContent" in msg

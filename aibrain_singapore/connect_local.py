@@ -115,24 +115,74 @@ def smoke_test(model: str) -> bool:
         return False
 
 
-def write_config(model: str) -> None:
-    CONFIG_DIR.mkdir(parents=True, exist_ok=True)
+def _write_config_updates(updates: dict) -> None:
+    """Merge *updates* into CONFIG_FILE with owner-only permissions."""
+    CONFIG_FILE.parent.mkdir(parents=True, exist_ok=True)
     config: dict = {}
     if CONFIG_FILE.exists():
         try:
             config = json.loads(CONFIG_FILE.read_text())
         except json.JSONDecodeError:
             config = {}
-    config.update(
+    config.update(updates)
+    CONFIG_FILE.write_text(json.dumps(config, indent=2))
+    CONFIG_FILE.chmod(0o600)
+    print(f"  ✓ config written: {CONFIG_FILE}")
+
+
+def write_config(model: str) -> None:
+    _write_config_updates(
         {
             "ai_provider": "ollama",
             "ollama_model": model,
             "ollama_host": "http://localhost:11434",
         }
     )
-    CONFIG_FILE.write_text(json.dumps(config, indent=2))
-    CONFIG_FILE.chmod(0o600)
-    print(f"  ✓ config written: {CONFIG_FILE}")
+
+
+def cmd_connect_cloud(args) -> int:
+    """Configure a cloud AI provider after explicit warning acknowledgement."""
+    from .brain.llm import _CLOUD_PROVIDER_SPECS
+
+    provider = str(getattr(args, "provider", "") or "").strip().lower()
+    if provider not in _CLOUD_PROVIDER_SPECS:
+        valid = ", ".join(sorted(_CLOUD_PROVIDER_SPECS))
+        print(f"Unsupported cloud provider: {provider!r}. Choose from: {valid}")
+        return 1
+
+    spec = _CLOUD_PROVIDER_SPECS[provider]
+    print()
+    print("⚠️  CLOUD MODE WARNING")
+    print()
+    print(f"You are about to enable cloud AI processing via {provider}.")
+    print("Your queries will leave your laptop and be processed on the vendor's servers.")
+    print()
+    print("DO NOT use cloud mode for:")
+    print("  ❌ Confidential client matter data")
+    print("  ❌ Personal data of identified individuals")
+    print("  ❌ Anything covered by LPCR Rule 8 confidentiality")
+    print("  ❌ Anything covered by PDPA Section 26 cross-border restrictions")
+    print()
+
+    if not getattr(args, "cloud_warning_acknowledged", False):
+        try:
+            answer = input(
+                "Type 'I understand · proceed' to continue, or press Ctrl+C to cancel: "
+            ).strip()
+        except (EOFError, KeyboardInterrupt):
+            print("\naborted.")
+            return 1
+        if answer != "I understand · proceed":
+            print("aborted.")
+            return 1
+
+    _write_config_updates({"ai_provider": provider})
+    env_names = " / ".join(spec["key_env"])
+    print(f"\n  ✅ Cloud provider configured: ai_provider={provider}")
+    print(f"  Set your API key in the environment before running: {env_names}")
+    print("  To switch back to local-only mode: aibrain-singapore connect-local")
+    print()
+    return 0
 
 
 def cmd_connect_local(args) -> int:

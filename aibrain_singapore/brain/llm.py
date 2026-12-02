@@ -69,6 +69,7 @@ so out loud by exporting ``AIBRAIN_FORCE_CLOUD=1``.
 
 import json
 import os
+import re
 import urllib.error
 import urllib.request
 
@@ -392,6 +393,30 @@ def _local_complete(system, user, max_tokens, timeout, ollama_host, ollama_model
 # happens once, at the end, after the adapter returns.
 
 
+def _sanitize_url_for_error(url):
+    """Strip query credentials (such as Gemini's ``?key=...``) before raising errors."""
+    return re.sub(r"([?&])key=[^&]*&?", r"\1", url).rstrip("?&")
+
+
+def _post_cloud_json(url, payload, headers, timeout):
+    """POST JSON payload to a cloud LLM endpoint and return parsed JSON."""
+    body = json.dumps(payload).encode("utf-8")
+    request = urllib.request.Request(url, data=body, headers=headers, method="POST")
+
+    try:
+        with urllib.request.urlopen(request, timeout=timeout) as response:
+            raw = response.read()
+    except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError, OSError) as exc:
+        safe_url = _sanitize_url_for_error(url)
+        err_msg = re.sub(r"([?&]key=)[^&\s]+", r"\1[REDACTED]", str(exc))
+        raise LLMError("transport error talking to " + safe_url + ": " + err_msg) from exc
+
+    try:
+        return json.loads(raw.decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise LLMError("malformed response (non-JSON): " + str(exc)) from exc
+
+
 def _anthropic_call(system, user, max_tokens, timeout, base_url, key, model):
     """POST /v1/messages to an Anthropic-compatible endpoint.
 
@@ -418,19 +443,7 @@ def _anthropic_call(system, user, max_tokens, timeout, base_url, key, model):
     if system:
         payload["system"] = system
 
-    body = json.dumps(payload).encode("utf-8")
-    request = urllib.request.Request(url, data=body, headers=headers, method="POST")
-
-    try:
-        with urllib.request.urlopen(request, timeout=timeout) as response:
-            raw = response.read()
-    except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError, OSError) as exc:
-        raise LLMError("transport error talking to " + url + ": " + str(exc)) from exc
-
-    try:
-        parsed = json.loads(raw.decode("utf-8"))
-    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
-        raise LLMError("malformed response (non-JSON): " + str(exc)) from exc
+    parsed = _post_cloud_json(url, payload, headers, timeout)
 
     try:
         return parsed["content"][0]["text"]
@@ -460,19 +473,7 @@ def _openai_compat_call(system, user, max_tokens, timeout, base_url, key, model)
         "messages": messages,
     }
 
-    body = json.dumps(payload).encode("utf-8")
-    request = urllib.request.Request(url, data=body, headers=headers, method="POST")
-
-    try:
-        with urllib.request.urlopen(request, timeout=timeout) as response:
-            raw = response.read()
-    except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError, OSError) as exc:
-        raise LLMError("transport error talking to " + url + ": " + str(exc)) from exc
-
-    try:
-        parsed = json.loads(raw.decode("utf-8"))
-    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
-        raise LLMError("malformed response (non-JSON): " + str(exc)) from exc
+    parsed = _post_cloud_json(url, payload, headers, timeout)
 
     try:
         return parsed["choices"][0]["message"]["content"]
@@ -498,19 +499,7 @@ def _gemini_call(system, user, max_tokens, timeout, base_url, key, model):
         parts.insert(0, {"text": system})
     payload = {"contents": [{"role": "user", "parts": parts}]}
 
-    body = json.dumps(payload).encode("utf-8")
-    request = urllib.request.Request(url, data=body, headers=headers, method="POST")
-
-    try:
-        with urllib.request.urlopen(request, timeout=timeout) as response:
-            raw = response.read()
-    except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError, OSError) as exc:
-        raise LLMError("transport error talking to " + url + ": " + str(exc)) from exc
-
-    try:
-        parsed = json.loads(raw.decode("utf-8"))
-    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
-        raise LLMError("malformed response (non-JSON): " + str(exc)) from exc
+    parsed = _post_cloud_json(url, payload, headers, timeout)
 
     try:
         return parsed["candidates"][0]["content"]["parts"][0]["text"]

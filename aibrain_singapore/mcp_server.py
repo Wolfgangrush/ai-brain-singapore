@@ -726,7 +726,7 @@ TOOLS = {
         "handler": tool_singapore_court_lookup,
     },
     "singapore_citation_validator": {
-        "description": "Validate and parse a Singapore legal citation. Supports SLR, SGCA, SGHC, and MLJ formats. Returns parsed year, volume/court, page/serial.",
+        "description": "Validate and parse a Singapore legal citation. Supports SLR, SGCA, SGHC, SGDC, SGMC, SGFC, SGHCF, and MLJ formats. Returns parsed year, volume/court, page/serial.",
         "input_schema": {
             "type": "object",
             "properties": {

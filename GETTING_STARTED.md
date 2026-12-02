@@ -32,13 +32,13 @@ You need:
 # Clone the repo
 cd ~/Desktop
 git clone https://github.com/Wolfgangrush/ai-brain-singapore.git
-cd ai-law-firm-singapore
+cd ai-brain-singapore
 
 # Install in development mode
 pip install -e .
 
 # Connect to your AI brain (choose ONE — see MODEL_SETUP.md for full options)
-ailawfirm-sg connect-local
+aibrain-singapore connect-local
 ```
 
 That's it. You now have a Singapore practice OS running on your laptop.
@@ -71,7 +71,7 @@ That's it. You now have a Singapore practice OS running on your laptop.
 3. ✅ **Read disclaimers** — [`DISCLAIMER.md`](DISCLAIMER.md) + [`NO_PII_NO_DATA.md`](NO_PII_NO_DATA.md).
 4. ✅ **Audit checklist** — [`AUDIT_v0.1.md`](AUDIT_v0.1.md) walks the LEGAL_EXPOSURE_PLAYBOOK v0.1 compliance.
 5. ✅ **Privacy** — read [`PII_SCAN_v0.1.md`](PII_SCAN_v0.1.md) for the Pseudonymisation Gateway design.
-6. ✅ **Start using** — `ailawfirm-sg --help` for commands.
+6. ✅ **Start using** — `aibrain-singapore --help` for commands.
 
 ---
 

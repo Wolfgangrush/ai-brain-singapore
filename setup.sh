@@ -17,10 +17,11 @@ else
 fi
 
 # Create firm config from template
-CONFIG_FILE="$HOME/.aibrain_singapore/config.toml"
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+CONFIG_FILE="$HOME/.aibrain-singapore/config.json"
 mkdir -p "$(dirname "$CONFIG_FILE")"
 if [ ! -f "$CONFIG_FILE" ]; then
-  cp ./config.toml.template "$CONFIG_FILE"
+  cp "$SCRIPT_DIR/config.json.template" "$CONFIG_FILE"
   echo "Firm config created at: $CONFIG_FILE"
 fi
 

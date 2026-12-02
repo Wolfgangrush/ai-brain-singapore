@@ -61,7 +61,7 @@ Where the action is **based on the fraud** of the defendant (or someone for whom
 ## Cross-statute Relationships
 - **Contract Law** — accrual on breach (see [s02-contract-law-overview.md](./s02-contract-law-overview.md)).
 - **Tort Law** — accrual on damage / on the date the tort was complete (see [s11-tort-law-overview.md](./s11-tort-law-overview.md)).
-- **Defamation Act 1957** — special **1-year** limitation period for defamation (not in s 6 LA).
+- **Defamation** — action founded on tort subject to the **6-year** limitation period under Section 6(1)(a) of the Limitation Act 1959 (the Defamation Act 1957 does not prescribe a 1-year limitation period; verify against current SSO text before relying).
 - **Civil Liability for Maritime Claims Act 1995** — separate periods for maritime claims.
 - **IRDA 2018** — bankruptcy / winding-up proof-of-debt is a separate procedural regime.
 
@@ -69,7 +69,7 @@ Where the action is **based on the fraud** of the defendant (or someone for whom
 - **Intake checklist:** every new file gets a "limitation accrual date" entered into the docket on the day of intake. The single most common professional-negligence claim against advocates worldwide is a missed limitation.
 - **Date of knowledge** (PI cases) is frequently disputed; collect contemporaneous records (medical files, employer correspondence) before they become hard to retrieve.
 - **Acknowledgment / part-payment** (s 26) can re-start time on contract / debt claims — surface this in debt-recovery strategy.
-- **Defamation 1-year:** rapid action required; the general 6-year tort period does NOT apply.
+- **Defamation limitation:** subject to the general **6-year** tort period under Section 6(1)(a) of the Limitation Act 1959 (verify against current SSO text before relying).
 
 ## Verification Status
 **STATUS: VERIFIED** at topic-level against SSO (2026-05-18).
