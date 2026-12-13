@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "aibrain_singapore"
-version = "0.1.0"
+version = "0.1.1"
 description = "AI Brain — Singapore Solo edition. Practice OS for Singapore solo advocates. Built on local memory architecture."
 readme = "README.md"
 requires-python = ">=3.9"
